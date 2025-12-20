@@ -13,20 +13,21 @@
 }
 
 .test-header {
-  background: white;
+  background: var(--card-bg);
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
   margin-bottom: 2rem;
+  transition: background-color 0.3s ease;
 }
 
 .test-header h1 {
-  color: #2c3e50;
+  color: var(--text-primary);
   margin-bottom: 1rem;
 }
 
 .test-description {
-  color: #666;
+  color: var(--text-secondary);
   margin-bottom: 1rem;
   line-height: 1.6;
 }
@@ -34,22 +35,23 @@
 .test-info {
   display: flex;
   gap: 2rem;
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .student-name-input {
-  background: white;
+  background: var(--card-bg);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
   margin-bottom: 2rem;
+  transition: background-color 0.3s ease;
 }
 
 .student-name-input label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #2c3e50;
+  color: var(--text-primary);
   font-weight: 500;
 }
 
@@ -57,9 +59,11 @@
   width: 100%;
   max-width: 400px;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--input-border);
   border-radius: 4px;
   font-size: 1rem;
+  background-color: var(--input-bg);
+  color: var(--text-primary);
 }
 
 .tasks-container {
@@ -70,10 +74,11 @@
 }
 
 .task-item {
-  background: white;
+  background: var(--card-bg);
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
+  transition: background-color 0.3s ease;
 }
 
 .task-number-badge {
@@ -103,13 +108,13 @@
 .answer-input {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 2px solid #ecf0f1;
+  border-top: 2px solid var(--border-color);
 }
 
 .answer-input label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #2c3e50;
+  color: var(--text-primary);
   font-weight: 500;
 }
 
@@ -117,23 +122,26 @@
   width: 100%;
   max-width: 500px;
   padding: 0.75rem;
-  border: 2px solid #ddd;
+  border: 2px solid var(--input-border);
   border-radius: 4px;
   font-size: 1rem;
   transition: border-color 0.2s;
+  background-color: var(--input-bg);
+  color: var(--text-primary);
 }
 
 .answer-input input:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: var(--button-bg);
 }
 
 .submit-section {
-  background: white;
+  background: var(--card-bg);
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
   text-align: center;
+  transition: background-color 0.3s ease;
 }
 
 .submit-button {
@@ -159,7 +167,7 @@
 }
 
 .submit-hint {
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -169,16 +177,17 @@
 }
 
 .results-header {
-  background: white;
+  background: var(--card-bg);
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
   margin-bottom: 2rem;
   text-align: center;
+  transition: background-color 0.3s ease;
 }
 
 .results-header h1 {
-  color: #2c3e50;
+  color: var(--text-primary);
   margin-bottom: 2rem;
 }
 
@@ -216,22 +225,23 @@
 .score-percentage {
   font-size: 2.5rem;
   font-weight: bold;
-  color: #2c3e50;
+  color: var(--text-primary);
 }
 
 .results-table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  background: var(--card-bg);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px var(--card-shadow);
   margin-bottom: 2rem;
+  transition: background-color 0.3s ease;
 }
 
 .results-table th {
-  background-color: #2c3e50;
-  color: white;
+  background-color: var(--navbar-bg);
+  color: var(--navbar-text);
   padding: 1rem;
   text-align: left;
   font-weight: 600;
@@ -239,20 +249,21 @@
 
 .results-table td {
   padding: 1rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--border-color);
   vertical-align: top;
+  color: var(--text-primary);
 }
 
 .results-table tr.correct {
-  background-color: #d4edda;
+  background-color: rgba(40, 167, 69, 0.2);
 }
 
 .results-table tr.incorrect {
-  background-color: #f8d7da;
+  background-color: rgba(220, 53, 69, 0.2);
 }
 
 .results-table tr:hover {
-  background-color: rgba(0,0,0,0.02);
+  background-color: var(--bg-tertiary);
 }
 
 .task-preview {

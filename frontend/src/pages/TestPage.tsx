@@ -9,7 +9,6 @@ export default function TestPage() {
   const [studentName, setStudentName] = useState('')
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [showResults, setShowResults] = useState(false)
-  const navigate = useNavigate()
 
   const { data: test, isLoading } = useQuery({
     queryKey: ['test', shareLink],
@@ -99,6 +98,29 @@ export default function TestPage() {
                     alt={`Задача ${index + 1}`}
                     className="task-image"
                   />
+                )}
+                {task.attachments && task.attachments.length > 0 && (
+                  <div className="task-attachments">
+                    <strong>Файлы к заданию:</strong>
+                    <ul>
+                      {task.attachments
+                        .slice()
+                        .sort((a, b) => a.order - b.order)
+                        .map((attachment) => (
+                          <li key={attachment.id}>
+                            <a
+                              href={`http://localhost:8000${attachment.file_path}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {attachment.description || attachment.file_path}
+                            </a>
+                            {' '}
+                            <span>({attachment.file_type})</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
                 )}
               </div>
               <div className="answer-input">

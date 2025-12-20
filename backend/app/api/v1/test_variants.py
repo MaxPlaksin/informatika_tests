@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from typing import List, Optional
-from pydantic import BaseModel
 import secrets
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import TestVariant, TestVariantTask, Task
+from app.db.models import Task, TestVariant, TestVariantTask
 
 router = APIRouter()
 
@@ -46,12 +47,29 @@ class TestVariantResponse(BaseModel):
         from_attributes = True
 
 
+class PublicTaskAttachment(BaseModel):
+    id: int
+    file_path: str
+    file_type: str
+    description: Optional[str] = None
+    order: int
+
+
+class PublicTask(BaseModel):
+    id: int
+    topic: str
+    task_number: int
+    content: str
+    image_url: Optional[str] = None
+    attachments: List[PublicTaskAttachment] = []
+
+
 class TestVariantPublicResponse(BaseModel):
     id: int
     name: str
     description: Optional[str] = None
     exam_type: str
-    tasks: List[dict] = []
+    tasks: List[PublicTask] = []
     
     class Config:
         from_attributes = True
@@ -88,16 +106,30 @@ def get_test_variant_by_link(share_link: str, db: Session = Depends(get_db)):
     if not variant:
         raise HTTPException(status_code=404, detail="Test variant not found")
     
-    tasks_data = []
+    tasks_data: List[PublicTask] = []
     for variant_task in sorted(variant.tasks, key=lambda x: x.order):
         task = variant_task.task
-        tasks_data.append({
-            "id": task.id,
-            "topic": task.topic,
-            "task_number": task.task_number,
-            "content": task.content,
-            "image_url": task.image_url,
-        })
+        attachments: List[PublicTaskAttachment] = []
+        for attachment in sorted(task.attachments, key=lambda a: a.order):
+            attachments.append(
+                PublicTaskAttachment(
+                    id=attachment.id,
+                    file_path=attachment.file_path,
+                    file_type=attachment.file_type,
+                    description=attachment.description,
+                    order=attachment.order,
+                )
+            )
+        tasks_data.append(
+            PublicTask(
+                id=task.id,
+                topic=task.topic,
+                task_number=task.task_number,
+                content=task.content,
+                image_url=task.image_url,
+                attachments=attachments,
+            )
+        )
     
     return {
         "id": variant.id,

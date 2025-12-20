@@ -1,13 +1,20 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from typing import List, Optional
-from pydantic import BaseModel
 from datetime import datetime
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import TestAttempt, TestAnswer, TestVariant, Task
+from app.db.models import Task, TestAnswer, TestAttempt, TestVariant
 
 router = APIRouter()
+
+
+def normalize_answer(answer: Optional[str]) -> str:
+    if answer is None:
+        return ""
+    return str(answer).strip().lower()
 
 
 class AnswerSubmit(BaseModel):
@@ -85,10 +92,17 @@ def submit_test(
             None
         )
         student_answer = student_answer_obj.student_answer if student_answer_obj else None
-        
+
         is_correct = False
-        if student_answer:
-            is_correct = str(student_answer).strip().lower() == str(task.correct_answer).strip().lower()
+        normalized_student_answer = normalize_answer(student_answer)
+        if normalized_student_answer:
+            if task.answer_options:
+                is_correct = any(
+                    normalize_answer(option.text) == normalized_student_answer and option.is_correct
+                    for option in task.answer_options
+                )
+            else:
+                is_correct = normalized_student_answer == normalize_answer(task.correct_answer)
         
         if is_correct:
             total_score += 1

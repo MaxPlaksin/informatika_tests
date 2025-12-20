@@ -37,3 +37,13 @@ uploads/
 *.db
 *.sqlite
 
+# Большие файлы (PDF, ZIP)
+*.pdf
+*.zip
+*.PDF
+*.ZIP
+
+# Парсированные JSON файлы (можно пересоздать)
+backend/parsed_tasks.json
+backend/parsed_tasks_improved.json
+

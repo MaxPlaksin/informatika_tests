@@ -9,6 +9,21 @@ export const apiClient = axios.create({
   },
 })
 
+export interface TaskAttachment {
+  id: number
+  file_path: string
+  file_type: string
+  description?: string
+  order: number
+}
+
+export interface TaskAnswerOption {
+  id: number
+  text: string
+  is_correct: boolean
+  order: number
+}
+
 export interface Task {
   id: number
   topic: string
@@ -17,6 +32,8 @@ export interface Task {
   content: string
   image_url?: string
   correct_answer: string
+  attachments?: TaskAttachment[]
+  answer_options?: TaskAnswerOption[]
 }
 
 export interface TestVariant {
@@ -44,6 +61,7 @@ export interface TestVariantPublic {
     task_number: number
     content: string
     image_url?: string
+    attachments?: TaskAttachment[]
   }>
 }
 

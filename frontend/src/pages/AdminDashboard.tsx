@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { apiClient, Task, TestVariant, TestAttempt } from '../api/client'
 import './AdminDashboard.css'
 
@@ -124,12 +124,135 @@ function TasksTab() {
               {task.image_url && (
                 <img src={`http://localhost:8000${task.image_url}`} alt="Task" />
               )}
-              <div className="task-answer">Ответ: {task.correct_answer}</div>
+              {task.attachments && task.attachments.length > 0 && (
+                <div className="task-attachments">
+                  <strong>Вложения:</strong>
+                  <ul>
+                    {task.attachments
+                      .slice()
+                      .sort((a, b) => a.order - b.order)
+                      .map((attachment) => (
+                        <li key={attachment.id}>
+                          <a
+                            href={`http://localhost:8000${attachment.file_path}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {attachment.description || attachment.file_path}
+                          </a>
+                          {' '}
+                          <span>({attachment.file_type})</span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
+              <div className="task-answer">
+                <strong>Базовый ответ:</strong> {task.correct_answer}
+              </div>
+              {task.answer_options && task.answer_options.length > 0 && (
+                <div className="task-answer-options">
+                  <strong>Допустимые ответы:</strong>{' '}
+                  {task.answer_options
+                    .slice()
+                    .sort((a, b) => a.order - b.order)
+                    .filter((option) => option.is_correct)
+                    .map((option) => option.text)
+                    .join(', ')}
+                </div>
+              )}
+              <TaskAttachmentUpload taskId={task.id} />
             </div>
           ))}
         </div>
       )}
     </div>
+  )
+}
+
+function TaskAttachmentUpload({ taskId }: { taskId: number }) {
+  const [file, setFile] = useState<File | null>(null)
+  const [fileType, setFileType] = useState('document')
+  const [description, setDescription] = useState('')
+
+  const uploadMutation = useMutation({
+    mutationFn: async () => {
+      if (!file) {
+        throw new Error('Файл не выбран')
+      }
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('file_type', fileType)
+      if (description.trim()) {
+        formData.append('description', description.trim())
+      }
+      const response = await apiClient.post(
+        `/tasks/${taskId}/attachments/upload`,
+        formData,
+        {
+          headers: {
+            // Даем браузеру самому выставить boundary
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      )
+      return response.data
+    },
+    onSuccess: () => {
+      setFile(null)
+      setDescription('')
+      window.location.reload()
+    },
+  })
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!file) {
+      alert('Пожалуйста, выберите файл')
+      return
+    }
+    uploadMutation.mutate()
+  }
+
+  return (
+    <form className="task-attachment-upload" onSubmit={handleSubmit}>
+      <h4>Прикрепить файл</h4>
+      <div className="form-group">
+        <input
+          type="file"
+          onChange={(e) => {
+            const nextFile = e.target.files?.[0] || null
+            setFile(nextFile)
+          }}
+        />
+      </div>
+      <div className="form-group">
+        <label>Тип файла:</label>
+        <select
+          value={fileType}
+          onChange={(e) => setFileType(e.target.value)}
+        >
+          <option value="document">Документ</option>
+          <option value="image">Изображение</option>
+          <option value="archive">Архив</option>
+          <option value="other">Другое</option>
+        </select>
+      </div>
+      <div className="form-group">
+        <label>Описание (опционально):</label>
+        <input
+          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Например: Файл задания из книги Крылова"
+        />
+      </div>
+      <div className="form-actions">
+        <button type="submit" disabled={uploadMutation.isPending}>
+          {uploadMutation.isPending ? 'Загрузка...' : 'Загрузить файл'}
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -142,10 +265,25 @@ function AddTaskForm({ onClose }: { onClose: () => void }) {
     image_url: '',
     correct_answer: '',
   })
+  const [extraAnswers, setExtraAnswers] = useState<string[]>([])
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      await apiClient.post('/tasks', data)
+      const answerOptionsPayload =
+        extraAnswers
+          .map(text => text.trim())
+          .filter(text => text.length > 0)
+          .map((text, index) => ({
+            text,
+            is_correct: true,
+            order: index + 1,
+          }))
+
+      await apiClient.post('/tasks', {
+        ...data,
+        attachments: [],
+        answer_options: answerOptionsPayload,
+      })
     },
     onSuccess: () => {
       onClose()
@@ -214,6 +352,40 @@ function AddTaskForm({ onClose }: { onClose: () => void }) {
           onChange={(e) => setFormData({ ...formData, correct_answer: e.target.value })}
           required
         />
+      </div>
+      <div className="form-group">
+        <label>Допустимые ответы (опционально):</label>
+        <p className="hint">
+          Если один и тот же ответ можно записать по-разному, добавьте сюда несколько вариантов.
+        </p>
+        {extraAnswers.map((value, index) => (
+          <div key={index} className="extra-answer-row">
+            <input
+              type="text"
+              value={value}
+              onChange={(e) => {
+                const next = [...extraAnswers]
+                next[index] = e.target.value
+                setExtraAnswers(next)
+              }}
+              placeholder="Допустимый вариант ответа"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setExtraAnswers(extraAnswers.filter((_, i) => i !== index))
+              }}
+            >
+              Удалить
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setExtraAnswers([...extraAnswers, ''])}
+        >
+          Добавить вариант
+        </button>
       </div>
       <div className="form-actions">
         <button type="submit">Создать</button>
